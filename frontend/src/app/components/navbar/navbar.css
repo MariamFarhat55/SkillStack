@@ -1,0 +1,85 @@
+nav {
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.navbar-brand {
+  color: #3b4fd8 !important;
+  font-size: 1.1rem;
+}
+
+.search-box {
+  align-items: center;
+  background: var(--bg-secondary);
+  border-radius: 24px;
+  padding: 0.4rem 1rem;
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid var(--border-color);
+}
+
+.search-icon {
+  color: var(--text-muted);
+  margin-right: 0.5rem;
+}
+
+.search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  padding: 0.4rem;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.btn-icon:hover {
+  background: var(--bg-secondary);
+}
+
+.btn-primary-custom {
+  background-color: #3b4fd8;
+  border: none;
+  border-radius: 8px;
+  color: white !important;
+  font-size: 0.9rem;
+}
+
+.btn-primary-custom:hover {
+  background-color: #2f3fb8;
+}
+
+.dropdown-menu {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+}
+
+.dropdown-item {
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background: var(--bg-secondary);
+}
+
+.dropdown-item-text {
+  color: var(--text-primary);
+}

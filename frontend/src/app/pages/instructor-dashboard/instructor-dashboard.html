@@ -1,0 +1,387 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard-wrapper">
+    <div class="container py-4">
+
+        <!-- Welcome -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h1 class="welcome-title">Welcome back, {{ user?.name?.split(' ')[0] }} 👋</h1>
+                <p class="welcome-subtitle">Here's what's happening with your courses today.</p>
+            </div>
+            <button class="btn btn-create" (click)="openCreateModal()">
+                <i class="bi bi-plus-lg me-2"></i>Create New Course
+            </button>
+        </div>
+        <!-- Stats -->
+        <div class="row g-3 mb-5">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(59,79,216,0.1);">
+                        <i class="bi bi-journal-bookmark" style="color: #3b4fd8;"></i>
+                    </div>
+                    <div class="stat-value">{{ courses.length }}</div>
+                    <div class="stat-label">Total Courses</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(16,185,129,0.1);">
+                        <i class="bi bi-people" style="color: #10b981;"></i>
+                    </div>
+                    <div class="stat-value">{{ totalStudents }}</div>
+                    <div class="stat-label">Total Reviews</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(245,158,11,0.1);">
+                        <i class="bi bi-star" style="color: #f59e0b;"></i>
+                    </div>
+                    <div class="stat-value">{{ avgRating }}</div>
+                    <div class="stat-label">Avg Rating</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(139,92,246,0.1);">
+                        <i class="bi bi-currency-dollar" style="color: #8b5cf6;"></i>
+                    </div>
+                    <div class="stat-value">${{ totalValue }}</div>
+                    <div class="stat-label">Total Value</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Courses -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title">My Courses</h2>
+            <span class="text-muted small">{{ courses.length }} courses</span>
+        </div>
+
+        <!-- Loading -->
+        <div class="row g-4" *ngIf="loading">
+            <div class="col-12 col-sm-6 col-lg-4" *ngFor="let i of [1,2,3]">
+                <div class="course-card skeleton-card">
+                    <div class="skeleton-img"></div>
+                    <div class="p-3">
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Grid -->
+        <div class="row g-4" *ngIf="!loading">
+            <div class="col-12 col-sm-6 col-lg-4" *ngFor="let course of courses">
+                <div class="course-card">
+
+                    <div class="course-img-wrapper" (click)="viewCourse(course._id)">
+                        <img [src]="course.imageUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400'"
+                            [alt]="course.title" class="course-img" />
+                        <span class="course-badge">{{ course.category }}</span>
+                    </div>
+
+                    <div class="course-body">
+                        <h6 class="course-title" (click)="viewCourse(course._id)">{{ course.title }}</h6>
+                        <p class="course-desc">{{ course.description | slice:0:70 }}...</p>
+
+                        <div class="course-stats">
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="text-warning">★</span>
+                                <span class="small fw-semibold">{{ course.averageRating || '0' }}</span>
+                                <span class="text-muted small">({{ course.totalRatings || 0 }})</span>
+                            </div>
+                            <span class="course-price">${{ course.price }}</span>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="course-actions mt-3">
+                            <button class="btn btn-edit" (click)="openEditModal(course)">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </button>
+                            <button class="btn btn-delete" (click)="deleteCourse(course._id)">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </button>
+                            <button class="btn btn-lessons w-100 mt-2" (click)="openLessonsModal(course)">
+                                <i class="bi bi-collection-play me-1"></i>
+                                Manage Lessons ({{ course.lessonsCount || 0 }})
+                            </button>
+                            <button class="btn btn-students w-100 mt-2" (click)="openStudentsModal(course)">
+                                <i class="bi bi-people me-1"></i>
+                                View Students
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="courses.length === 0" class="text-center py-5">
+                <i class="bi bi-journal-plus" style="font-size: 3rem; color: var(--text-muted);"></i>
+                <p class="text-muted mt-3">You haven't created any courses yet.</p>
+                <button class="btn btn-create mt-2" (click)="openCreateModal()">
+                    <i class="bi bi-plus-lg me-2"></i>Create Your First Course
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Create Course Modal -->
+<div class="modal-overlay" *ngIf="showCreateModal" (click)="closeCreateModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header-custom">
+            <h5 class="modal-title-custom">Create New Course</h5>
+            <button class="btn-close-custom" (click)="closeCreateModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="modal-body-custom">
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Course Title</label>
+                <input type="text" class="form-input" placeholder="e.g. Complete Node.js Course"
+                    [(ngModel)]="newCourse.title" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Description</label>
+                <textarea class="form-input" rows="3" placeholder="What will students learn?"
+                    [(ngModel)]="newCourse.description"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Category</label>
+                <select class="form-input" [(ngModel)]="newCourse.category">
+                    <option value="">Select category</option>
+                    <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Price ($)</label>
+                <input type="number" class="form-input" placeholder="0" [(ngModel)]="newCourse.price" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Course Image URL (optional)</label>
+                <input type="text" class="form-input" placeholder="https://images.unsplash.com/..."
+                    [(ngModel)]="newCourse.imageUrl" />
+            </div>
+            <button class="btn btn-create w-100" (click)="createCourse()" [disabled]="submitting">
+                {{ submitting ? 'Creating...' : 'Create Course' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Course Modal -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header-custom">
+            <h5 class="modal-title-custom">Edit Course</h5>
+            <button class="btn-close-custom" (click)="closeEditModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="modal-body-custom">
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Course Title</label>
+                <input type="text" class="form-input" [(ngModel)]="editCourse.title" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Description</label>
+                <textarea class="form-input" rows="3" [(ngModel)]="editCourse.description"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Category</label>
+                <select class="form-input" [(ngModel)]="editCourse.category">
+                    <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Price ($)</label>
+                <input type="number" class="form-input" [(ngModel)]="editCourse.price" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Course Image URL</label>
+                <input type="text" class="form-input" [(ngModel)]="editCourse.imageUrl" />
+            </div>
+            <button class="btn btn-create w-100" (click)="updateCourse()" [disabled]="submitting">
+                {{ submitting ? 'Saving...' : 'Save Changes' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Lessons Modal -->
+<div class="modal-overlay" *ngIf="showLessonsModal" (click)="closeLessonsModal()">
+    <div class="modal-box modal-large" (click)="$event.stopPropagation()">
+
+        <div class="modal-header-custom">
+            <div>
+                <h5 class="modal-title-custom">Manage Lessons</h5>
+                <p class="text-muted small mb-0">{{ selectedCourseForLessons?.title }}</p>
+            </div>
+            <button class="btn-close-custom" (click)="closeLessonsModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="modal-body-custom">
+
+            <!-- Add Lesson Button -->
+            <button class="btn btn-create mb-3" (click)="showAddLesson = !showAddLesson">
+                <i class="bi bi-plus-lg me-1"></i>
+                {{ showAddLesson ? 'Cancel' : 'Add New Lesson' }}
+            </button>
+
+            <!-- Add Lesson Form -->
+            <div class="add-lesson-form" *ngIf="showAddLesson">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Lesson Title</label>
+                    <input type="text" class="form-input" placeholder="e.g. Introduction to Node.js"
+                        [(ngModel)]="newLesson.title" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Content</label>
+                    <textarea class="form-input" rows="3" placeholder="Lesson content..."
+                        [(ngModel)]="newLesson.content"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Video URL (optional)</label>
+                    <input type="text" class="form-input" placeholder="https://youtube.com/watch?v=..."
+                        [(ngModel)]="newLesson.videoUrl" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Order</label>
+                    <input type="number" class="form-input" [(ngModel)]="newLesson.order" />
+                </div>
+                <button class="btn btn-create w-100" (click)="addLesson()" [disabled]="submitting">
+                    {{ submitting ? 'Adding...' : 'Add Lesson' }}
+                </button>
+            </div>
+
+            <!-- Lessons List -->
+            <div *ngIf="loadingLessons" class="text-center py-3">
+                <div class="spinner-border spinner-border-sm" style="color: #3b4fd8;"></div>
+            </div>
+
+            <div class="lesson-manage-item" *ngFor="let lesson of courseLessons; let i = index">
+                <div class="lesson-num">{{ i + 1 }}</div>
+                <div class="lesson-manage-info">
+                    <h6 class="lesson-manage-title">{{ lesson.title }}</h6>
+                    <p class="lesson-manage-preview">{{ lesson.content | slice:0:60 }}...</p>
+                    <span *ngIf="lesson.videoUrl" class="lesson-has-video">
+                        <i class="bi bi-play-circle me-1"></i>Has video
+                    </span>
+                </div>
+                <button class="btn btn-edit-sm me-1" (click)="openEditLesson(lesson)">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-delete-sm" (click)="deleteLesson(lesson._id)">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+            
+            <div *ngIf="courseLessons.length === 0" class="text-center py-4 text-muted">
+                <i class="bi bi-collection-play" style="font-size: 2rem;"></i>
+                <p class="mt-2 small">No lessons yet. Add your first lesson!</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Students Modal -->
+<div class="modal-overlay" *ngIf="showStudentsModal" (click)="closeStudentsModal()">
+    <div class="modal-box modal-large" (click)="$event.stopPropagation()">
+
+        <div class="modal-header-custom">
+            <div>
+                <h5 class="modal-title-custom">Enrolled Students</h5>
+                <p class="text-muted small mb-0">{{ selectedCourseForStudents?.title }}</p>
+            </div>
+            <button class="btn-close-custom" (click)="closeStudentsModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="modal-body-custom">
+
+            <!-- Loading -->
+            <div *ngIf="loadingStudents" class="text-center py-3">
+                <div class="spinner-border spinner-border-sm" style="color: #3b4fd8;"></div>
+            </div>
+
+            <!-- Students List -->
+            <div *ngIf="!loadingStudents">
+
+                <p class="text-muted small mb-3">
+                    {{ courseStudents.length }} student{{ courseStudents.length !== 1 ? 's' : '' }} enrolled
+                </p>
+
+                <div class="students-list">
+                    <div class="student-item" *ngFor="let enrollment of courseStudents">
+                        <div class="student-avatar">
+                            {{ enrollment.student?.name?.charAt(0) }}
+                        </div>
+                        <div class="student-info">
+                            <h6 class="student-name">{{ enrollment.student?.name }}</h6>
+                            <p class="student-email">{{ enrollment.student?.email }}</p>
+                        </div>
+                        <div class="student-progress">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" [style.width.%]="enrollment.progress || 0"
+                                    [style.background]="enrollment.progress === 100 ? '#10b981' : '#3b4fd8'">
+                                </div>
+                            </div>
+                            <span class="progress-text">{{ enrollment.progress || 0 }}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div *ngIf="courseStudents.length === 0" class="text-center py-4 text-muted">
+                    <i class="bi bi-people" style="font-size: 2rem;"></i>
+                    <p class="mt-2 small">No students enrolled yet.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Lesson Modal -->
+<div class="modal-overlay" *ngIf="showEditLesson" (click)="closeEditLesson()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header-custom">
+      <h5 class="modal-title-custom">Edit Lesson</h5>
+      <button class="btn-close-custom" (click)="closeEditLesson()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="modal-body-custom">
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Lesson Title</label>
+        <input type="text" class="form-input" [(ngModel)]="editLessonData.title" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Content</label>
+        <textarea class="form-input" rows="3" [(ngModel)]="editLessonData.content"></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Video URL</label>
+        <input type="text" class="form-input" [(ngModel)]="editLessonData.videoUrl" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Order</label>
+        <input type="number" class="form-input" [(ngModel)]="editLessonData.order" />
+      </div>
+      <button class="btn btn-create w-100" (click)="updateLesson()" [disabled]="submitting">
+        {{ submitting ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

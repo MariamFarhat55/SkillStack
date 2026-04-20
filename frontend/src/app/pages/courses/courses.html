@@ -1,0 +1,133 @@
+<app-navbar></app-navbar>
+
+<!-- Search Hero -->
+<section class="search-hero">
+  <div class="container">
+    <h1 class="search-title">Explore Courses</h1>
+    <p class="search-subtitle">Discover world-class courses from expert instructors</p>
+    <div class="search-bar-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input type="text" class="search-input" placeholder="Search courses, topics, instructors..."
+        [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" />
+      <button class="btn btn-primary-custom px-4" (click)="onSearch()">Search</button>
+    </div>
+  </div>
+</section>
+
+<!-- Filters -->
+<section class="filters-section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+      <!-- Categories -->
+      <div class="d-flex gap-2 flex-wrap">
+        <button *ngFor="let cat of categories" class="btn category-btn"
+          [class.active]="selectedCategory === cat || (cat === 'All' && !selectedCategory)"
+          (click)="onCategoryChange(cat === 'All' ? '' : cat)">
+          {{ cat }}
+        </button>
+      </div>
+
+      <!-- Sort -->
+      <select class="form-select sort-select" (change)="onSortChange($any($event.target).value)">
+        <option value="-createdAt">Newest First</option>
+        <option value="createdAt">Oldest First</option>
+        <option value="price">Price: Low to High</option>
+        <option value="-price">Price: High to Low</option>
+        <option value="-averageRating">Top Rated</option>
+      </select>
+
+    </div>
+
+    <!-- Results count -->
+    <p class="results-count mt-3">
+      <span *ngIf="!loading">{{ totalCourses }} courses found</span>
+    </p>
+  </div>
+</section>
+
+<!-- Courses Grid -->
+<section class="courses-section">
+  <div class="container">
+
+    <!-- Skeleton Loading -->
+    <div class="row g-4" *ngIf="loading">
+      <div class="col-12 col-sm-6 col-lg-4" *ngFor="let i of [1,2,3,4,5,6]">
+        <div class="course-card skeleton-card">
+          <div class="skeleton-img"></div>
+          <div class="course-body">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line medium"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Courses -->
+    <div class="row g-4" *ngIf="!loading">
+      <div class="col-12 col-sm-6 col-lg-4" *ngFor="let course of courses">
+        <div class="course-card" (click)="viewCourse(course._id)">
+
+          <!-- Image -->
+          <div class="course-img-wrapper">
+            <img
+              [src]="course.imageUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400'"
+              [alt]="course.title"
+              class="course-img" />
+            <span class="course-badge">{{ course.category }}</span>
+          </div>
+
+          <!-- Body -->
+          <div class="course-body">
+            <p class="course-instructor">
+              <i class="bi bi-person-circle me-1"></i>
+              {{ course.instructor?.name || 'Instructor' }}
+            </p>
+            <h6 class="course-title">{{ course.title }}</h6>
+            <p class="course-desc">{{ course.description | slice:0:80 }}...</p>
+
+            <div class="course-footer">
+              <div class="d-flex align-items-center gap-1">
+                <span class="rating-star">★</span>
+                <span class="rating-value">{{ course.averageRating || '4.5' }}</span>
+                <span class="rating-count text-muted">({{ course.totalRatings || 0 }})</span>
+              </div>
+              <span class="course-price">${{ course.price }}</span>
+            </div>
+
+            <button class="btn btn-view w-100 mt-3">
+              View Course <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="courses.length === 0" class="text-center py-5">
+        <i class="bi bi-search" style="font-size: 3rem; color: var(--text-muted);"></i>
+        <p class="text-muted mt-3">No courses found. Try a different search.</p>
+        <button class="btn btn-primary-custom mt-2" (click)="onCategoryChange('')">
+          Clear filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center gap-2 mt-5" *ngIf="totalPages > 1">
+      <button class="btn pagination-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button *ngFor="let page of getPages()" class="btn pagination-btn" [class.active]="page === currentPage"
+        (click)="goToPage(page)">
+        {{ page }}
+      </button>
+      <button class="btn pagination-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<app-footer></app-footer>

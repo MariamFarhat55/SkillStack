@@ -1,0 +1,276 @@
+<app-navbar></app-navbar>
+
+<!-- Loading -->
+<div *ngIf="loading" class="container py-5 text-center">
+  <div class="spinner-border" style="color: #3b4fd8;"></div>
+</div>
+
+<!-- Course Content -->
+<div *ngIf="!loading && course">
+
+  <!-- Hero -->
+  <section class="course-hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+
+        <div class="col-lg-7">
+          <span class="course-badge">{{ course.category }}</span>
+          <h1 class="course-title mt-2">{{ course.title }}</h1>
+          <p class="course-desc">{{ course.description }}</p>
+
+          <div class="d-flex align-items-center gap-4 mt-3 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-person-circle fs-5"></i>
+              <span>{{ course.instructor?.name }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <span class="text-warning">★</span>
+              <span>{{ course.averageRating || '4.5' }}</span>
+              <span class="text-muted small">({{ course.totalRatings || 0 }} reviews)</span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <i class="bi bi-book"></i>
+              <span>{{ lessons.length }} lessons</span>
+            </div>
+          </div>
+        </div>
+
+      
+        <!-- Enrollment Card -->
+<div class="col-lg-5">
+  <div class="enroll-card">
+    <img [src]="course.imageUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400'"
+      alt="course" class="enroll-img" />
+    <div class="enroll-body">
+      <div class="enroll-price">${{ course.price }}</div>
+      <button class="btn btn-enroll w-100 mt-3" (click)="enroll()" [disabled]="enrolling || isEnrolled">
+        <span *ngIf="!enrolling && !isEnrolled">Enroll Now</span>
+        <span *ngIf="enrolling">Enrolling...</span>
+        <span *ngIf="isEnrolled">✓ Enrolled</span>
+      </button>
+      <button *ngIf="isEnrolled" class="btn btn-unenroll w-100 mt-2" (click)="unenroll()">
+        <i class="bi bi-box-arrow-left me-2"></i>Unenroll
+      </button>
+      <div class="enroll-features mt-3">
+        <div class="feature-item">
+          <i class="bi bi-infinity"></i>
+          <span>Full lifetime access</span>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-phone"></i>
+          <span>Access on mobile and desktop</span>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-award"></i>
+          <span>Certificate of completion</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Lessons -->
+  <section class="lessons-section">
+    <div class="container">
+      <h2 class="section-title mb-4">Course Content</h2>
+      <p class="text-muted mb-4">{{ lessons.length }} lessons</p>
+
+      <div class="lessons-list">
+        <div class="lesson-item" *ngFor="let lesson of lessons; let i = index" (click)="openLesson(lesson)">
+          <div class="lesson-number">{{ i + 1 }}</div>
+          <div class="lesson-info">
+            <h6 class="lesson-title">{{ lesson.title }}</h6>
+            <p class="lesson-preview">{{ lesson.content | slice:0:60 }}...</p>
+          </div>
+          <div class="lesson-action">
+            <i class="bi bi-play-circle"></i>
+          </div>
+        </div>
+
+        <div *ngIf="lessons.length === 0" class="text-center py-4 text-muted">
+          No lessons available yet.
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<!-- Instructor Info -->
+<section class="instructor-section" *ngIf="course">
+  <div class="container">
+    <h2 class="section-title mb-4">About the Instructor</h2>
+    <div class="instructor-card">
+      <div class="instructor-avatar">
+        {{ course.instructor?.name?.charAt(0) }}
+      </div>
+      <div class="instructor-info">
+        <h4 class="instructor-name">{{ course.instructor?.name }}</h4>
+        <p class="instructor-email">
+          <i class="bi bi-envelope me-2"></i>{{ course.instructor?.email }}
+        </p>
+        <p class="instructor-bio">
+          Expert instructor with years of experience in {{ course.category }}.
+          Passionate about teaching and helping students achieve their goals.
+        </p>
+        <div class="instructor-stats">
+          <div class="instructor-stat">
+            <i class="bi bi-journal-bookmark" style="color: #3b4fd8;"></i>
+            <span>{{ lessons.length }} Lessons</span>
+          </div>
+          <div class="instructor-stat">
+            <i class="bi bi-star-fill" style="color: #f59e0b;"></i>
+            <span>{{ course.averageRating || '4.5' }} Rating</span>
+          </div>
+          <div class="instructor-stat">
+            <i class="bi bi-people" style="color: #10b981;"></i>
+            <span>{{ course.totalRatings || 0 }} Reviews</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Lesson Modal -->
+<div class="lesson-modal-overlay" *ngIf="selectedLesson" (click)="closeLesson()">
+  <div class="lesson-modal" (click)="$event.stopPropagation()">
+
+    <!-- Modal Header -->
+    <div class="modal-header-custom">
+      <h5 class="modal-title-custom">{{ selectedLesson.title }}</h5>
+      <button class="btn-close-custom" (click)="closeLesson()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body-custom">
+
+      <!-- Video Link -->
+      <div *ngIf="selectedLesson.videoUrl" class="mb-3">
+        <a [href]="selectedLesson.videoUrl" target="_blank" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-play-circle me-1"></i> Watch Video
+        </a>
+      </div>
+
+      <!-- Video Player -->
+      <div *ngIf="selectedLesson.videoUrl" class="video-wrapper mb-3">
+        <iframe [src]="getSafeUrl(selectedLesson.videoUrl)" class="video-player" frameborder="0"
+          allowfullscreen></iframe>
+      </div>
+
+      <!-- Fallback لو مش YouTube -->
+      <div *ngIf="!selectedLesson.videoUrl" class="video-placeholder mb-3">
+        <i class="bi bi-play-circle" style="font-size: 3rem; color: var(--text-muted);"></i>
+        <p class="text-muted mt-2">No video available</p>
+      </div>
+
+      <!-- Content -->
+      <p class="lesson-content">{{ selectedLesson.content }}</p>
+
+      <!-- Mark Complete -->
+      <div *ngIf="user?.role === 'student'" class="mt-4">
+        <button class="btn btn-complete w-100" (click)="markComplete()"
+          [disabled]="markingComplete || isLessonCompleted">
+          <i class="bi" [ngClass]="isLessonCompleted ? 'bi-check-circle-fill' : 'bi-check-circle'"></i>
+          {{ isLessonCompleted ? 'Completed ✓' : markingComplete ? 'Marking...' : 'Mark as Complete' }}
+        </button>
+      </div>
+      
+      <!-- Comments -->
+      <div *ngIf="user?.role === 'student'" class="comments-section mt-4">
+        <h6 class="comments-title">
+          <i class="bi bi-chat-dots me-2"></i>Comments
+        </h6>
+
+        <!-- Add Comment -->
+        <div class="comment-input-wrapper mb-3">
+          <textarea class="comment-input" rows="2" placeholder="Share your thoughts..."
+            [(ngModel)]="newComment"></textarea>
+          <button class="btn btn-comment" (click)="submitComment()" [disabled]="addingComment || !newComment.trim()">
+            {{ addingComment ? '...' : 'Post' }}
+          </button>
+        </div>
+
+        <!-- Comments List -->
+        <div class="comments-list">
+          <div class="comment-item" *ngFor="let comment of comments">
+            <div class="comment-avatar">
+              {{ comment.user?.name?.charAt(0) }}
+            </div>
+            <div class="comment-body">
+              <span class="comment-author">{{ comment.user?.name }}</span>
+              <p class="comment-text">{{ comment.content }}</p>
+            </div>
+          </div>
+          <div *ngIf="comments.length === 0" class="text-center text-muted small py-2">
+            No comments yet. Be the first!
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Rate Course (enrolled students only) -->
+<section class="rate-section" *ngIf="user?.role === 'student' && isEnrolled">
+  <div class="container">
+    <h2 class="section-title mb-4">Rate this Course</h2>
+    <div class="rate-card">
+      <p class="rate-subtitle">How would you rate this course?</p>
+
+      <!-- Stars -->
+      <div class="stars-wrapper mb-3">
+        <span *ngFor="let star of [1,2,3,4,5]" class="star" [class.active]="star <= selectedRating"
+          (click)="selectedRating = star">★</span>
+      </div>
+
+      <!-- Review -->
+      <textarea class="review-input" rows="3" placeholder="Share your experience..."
+        [(ngModel)]="reviewText"></textarea>
+
+      <!-- Success Message -->
+      <div *ngIf="ratingSuccess" class="rating-success">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        Rating submitted successfully! Thank you 🎉
+      </div>
+
+      <button *ngIf="!ratingSuccess" class="btn btn-rate mt-3" (click)="submitRating()"
+        [disabled]="!selectedRating || submittingRating">
+        {{ submittingRating ? 'Submitting...' : 'Submit Review' }}
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews -->
+<section class="rate-section" *ngIf="course?.ratings?.length > 0">
+  <div class="container">
+    <h2 class="section-title mb-4">
+      Student Reviews
+      <span class="text-muted fs-6 fw-normal ms-2">({{ course.totalRatings }} reviews)</span>
+    </h2>
+
+    <div class="reviews-list">
+      <div class="review-item" *ngFor="let review of course.ratings">
+        <div class="review-header">
+          <div class="comment-avatar">
+            {{ review.user?.name?.charAt(0) || 'S' }}
+          </div>
+          <div>
+            <span class="comment-author">{{ review.user?.name || 'Student' }}</span>
+            <div class="review-stars">
+              <span *ngFor="let star of [1,2,3,4,5]"
+                [style.color]="star <= review.rating ? '#f59e0b' : 'var(--border-color)'">★</span>
+            </div>
+          </div>
+        </div>
+        <p class="comment-text mt-2" *ngIf="review.review">{{ review.review }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+<app-footer></app-footer>

@@ -1,0 +1,124 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard-wrapper">
+  <div class="container py-4">
+
+    <!-- Welcome -->
+    <div class="welcome-section mb-4">
+      <h1 class="welcome-title">Welcome back, {{ user?.name?.split(' ')[0] }} 👋</h1>
+      <p class="welcome-subtitle">Your curated learning path is waiting.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-5">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(59,79,216,0.1);">
+            <i class="bi bi-book" style="color: #3b4fd8;"></i>
+          </div>
+          <div class="stat-value">{{ enrollments.length }}</div>
+          <div class="stat-label">Enrolled Courses</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(16,185,129,0.1);">
+            <i class="bi bi-check-circle" style="color: #10b981;"></i>
+          </div>
+          <div class="stat-value">{{ completedCourses }}</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(245,158,11,0.1);">
+            <i class="bi bi-play-circle" style="color: #f59e0b;"></i>
+          </div>
+          <div class="stat-value">{{ inProgressCourses }}</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(139,92,246,0.1);">
+            <i class="bi bi-award" style="color: #8b5cf6;"></i>
+          </div>
+          <div class="stat-value">{{ completedCourses }}</div>
+          <div class="stat-label">Certificates</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Courses -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="section-title">My Courses</h2>
+      <a routerLink="/courses" class="view-all">View All Courses →</a>
+    </div>
+
+    <!-- Loading -->
+    <div class="row g-4" *ngIf="loading">
+      <div class="col-12 col-sm-6 col-lg-4" *ngFor="let i of [1,2,3]">
+        <div class="course-card skeleton-card">
+          <div class="skeleton-img"></div>
+          <div class="p-3">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enrollments -->
+    <div class="row g-4" *ngIf="!loading">
+      <div class="col-12 col-sm-6 col-lg-4" *ngFor="let enrollment of enrollments">
+        <div class="course-card" (click)="viewCourse(enrollment.course?._id)">
+
+          <div class="course-img-wrapper">
+            <img
+              [src]="enrollment.course?.imageUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400'"
+              [alt]="enrollment.course?.title"
+              class="course-img"
+            />
+            <span class="course-badge">{{ enrollment.course?.category }}</span>
+            <span class="progress-badge">{{ enrollment.progress || 0 }}% Done</span>
+          </div>
+
+          <div class="course-body">
+            <h6 class="course-title">{{ enrollment.course?.title }}</h6>
+            <p class="course-instructor">
+              <i class="bi bi-person-circle me-1"></i>
+              {{ enrollment.course?.instructor?.name }}
+            </p>
+
+            <!-- Progress Bar -->
+            <div class="progress-wrapper mt-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="progress-label">Progress</span>
+                <span class="progress-value">{{ enrollment.progress || 0 }}%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill"
+                  [style.width.%]="enrollment.progress || 0"
+                  [style.background]="enrollment.progress === 100 ? '#10b981' : '#3b4fd8'">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="enrollments.length === 0" class="text-center py-5">
+        <i class="bi bi-journal-bookmark" style="font-size: 3rem; color: var(--text-muted);"></i>
+        <p class="text-muted mt-3">You haven't enrolled in any courses yet.</p>
+        <a routerLink="/courses" class="btn btn-primary-custom mt-2">
+          Explore Courses
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<app-footer></app-footer>

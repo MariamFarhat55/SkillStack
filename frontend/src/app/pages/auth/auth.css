@@ -1,0 +1,109 @@
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px !important;
+  animation: fadeIn 0.3s ease;
+}
+
+.logo-text {
+  color: #3b4fd8;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.btn-primary-custom {
+  background-color: #3b4fd8;
+  border-radius: 8px;
+  border: none;
+}
+
+.btn-primary-custom:hover {
+  background-color: #2f3fb8;
+}
+
+.form-control, .form-select {
+  background: #f8f9fa !important;
+  border: 1px solid #e9ecef !important;
+  border-radius: 8px !important;
+  padding: 0.75rem 1rem !important;
+}
+
+.form-control:focus, .form-select:focus {
+  box-shadow: 0 0 0 3px rgba(59, 79, 216, 0.15) !important;
+  border-color: #3b4fd8 !important;
+}
+
+@media (max-width: 576px) {
+  .auth-card {
+    padding: 1.5rem !important;
+    border-radius: 12px !important;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/*
+.auth-wrapper {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url('/bg2.jpg') center/cover no-repeat;
+}
+
+.auth-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.25); 
+  backdrop-filter: blur(6px);  
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.auth-card {
+  position: relative;
+  z-index: 2;
+}
+*/
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+
+  background: linear-gradient(-45deg, #3b4fd8, #6c63ff, #a855f7, #00d4ff);
+  background-size: 400% 400%;
+  animation: gradientMove 10s ease infinite;
+}
+@keyframes gradientMove {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+.auth-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.1);
+  z-index: 1;
+}
+.auth-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  z-index: 2;
+  position: relative;
+}
+
