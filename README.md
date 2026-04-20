@@ -67,7 +67,7 @@ Create `.env` file:
 ```env
 PORT=3000
 MONGO_URI=mongodb://localhost:27017/online-course-platform
-JWT_SECRET=your_super_secret_key_here
+JWT_SECRET="k9@X#vL2!pQ7z$T8mN4rB%YwC1&uF5*Hj"
 ```
 
 ```bash
